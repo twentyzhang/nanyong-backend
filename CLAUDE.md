@@ -56,8 +56,8 @@ gateway-service/ user-service/ ...   # 各微服务，随 phase 新增
 ## 当前进度
 
 - ✅ 设计定稿
-- 📝 Phase 0 脚手架计划已写（`docs/plans/2026-06-17-phase0-脚手架.md`），**待执行**
-- 仓库目前**仅有文档，尚无代码**
+- 🚧 Phase 0 脚手架：父pom/common/gateway/user-service 代码就绪，单测全绿并已提交；**待 Docker 端到端冒烟**
+- 后端单仓；前端将另起，后续按对接文档开发
 
 ## 常用命令
 
