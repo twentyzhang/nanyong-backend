@@ -20,3 +20,14 @@ spring:
           uri: lb://id-generator
           predicates:
             - Path=/api/id/**
+
+jwt:
+  secret: "0123456789abcdef0123456789abcdef0123456789abcdef"
+  access-ttl-seconds: 1800
+  refresh-ttl-seconds: 604800
+
+security:
+  whitelist:
+    - /api/users/login
+    - /api/users/register
+    - /api/users/refresh
