@@ -62,6 +62,7 @@ curl http://localhost:8080/api/users/ping # {"code":0,"message":"ok","data":"pon
 |---|---|
 | [`docs/需求规格说明.md`](docs/需求规格说明.md) | 看「为谁做、做什么」（涉众/功能特性/NFR） |
 | [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md) | 看「为什么这么设计」（含实现期决策） |
+| [`docs/接口清单.md`](docs/接口清单.md) | 看「现有服务的接口」（端点/请求/响应/错误码） |
 | [`docs/接口文档说明.md`](docs/接口文档说明.md) | 看「接口契约机制与 API-first 约定」 |
 | [`docs/实现细节.md`](docs/实现细节.md) | 看「已落地代码的具体实现」 |
 | [`docs/踩坑记录.md`](docs/踩坑记录.md) | 看「踩过的 bug 与解决方案」 |
