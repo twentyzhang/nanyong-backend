@@ -18,7 +18,7 @@
 ## 关键约定与决策（务必遵守）
 
 - **文档位置**：设计与计划一律放 `docs/` 下，**不要放 `docs/superpowers/`**（用户明确要求便于查看）。
-  - 设计/决策：`docs/架构设计与决策记录.md` ｜ 实现细节：`docs/实现细节.md` ｜ 踩坑：`docs/踩坑记录.md` ｜ 上手：`docs/上手指南.md` ｜ 计划：`docs/plans/`
+  - 需求：`docs/需求规格说明.md` ｜ 设计/决策：`docs/架构设计与决策记录.md` ｜ 接口约定：`docs/接口文档说明.md` ｜ 实现细节：`docs/实现细节.md` ｜ 踩坑：`docs/踩坑记录.md` ｜ 上手：`docs/上手指南.md` ｜ 计划：`docs/plans/`
   - **写代码时**：实现细节同步进 `实现细节.md`；遇 bug 与解法记进 `踩坑记录.md`；实现期新决策追加进决策记录表。
 - **分布式事务**：用**事务性 Outbox 模式**，**不用 Seata**。CDC（Debezium）版作进阶。
 - **发布链路纯事件驱动**：content-service 写库 + 写 outbox 同一本地事务，经 MQ 投递；下游（ai/feed/counter/ranking）消费，**必须幂等**（事件去重表）。content-service 不直接 RPC 调下游。
@@ -46,6 +46,9 @@
 - 新功能/新服务先走 brainstorming 出设计，再 writing-plans 出计划，最后按计划 TDD 执行。
 - 执行计划时用 subagent-driven-development 或 executing-plans。
 - TDD：先写失败测试 → 跑红 → 最小实现 → 跑绿 → 提交。小步频繁提交。
+- **需求**：涉及新功能特性/涉众时，先对照/更新 `docs/需求规格说明.md`（涉众、功能特性、模块映射、NFR）。
+- **契约先行（API-first）**：新服务/新接口先在计划里写出**接口契约**（路径/方法/字段/错误码/鉴权），再对照 TDD 实现；springdoc 反向发布并校验（见 `docs/接口文档说明.md`）。响应统一 `Result<T>`。
+- 每个 REST 服务接入 `springdoc-openapi-starter-webmvc-ui`，暴露 `/v3/api-docs` 与 `/swagger-ui.html`。
 
 ## 仓库结构
 
