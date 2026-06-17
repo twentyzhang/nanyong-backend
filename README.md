@@ -36,9 +36,10 @@ Java 17 · Spring Boot 3.2 · Spring Cloud 2023 · **Spring Cloud Alibaba**（Na
 > 目前仓库**仅有文档，尚无代码**。下一步执行 Phase 0 脚手架。
 
 - ✅ 设计定稿 → [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md)
-- 🚧 Phase 0 脚手架：代码就绪、单测全绿，待 Docker 端到端冒烟 → [`docs/plans/2026-06-17-phase0-脚手架.md`](docs/plans/2026-06-17-phase0-脚手架.md)
-- 🚧 Phase 1a id-generator（Snowflake）：✅ 完成，单测全绿 → [`docs/plans/2026-06-17-phase1a-id-generator-snowflake.md`](docs/plans/2026-06-17-phase1a-id-generator-snowflake.md)
-- ⏳ Phase 1b（号段）/ 认证 / content+Outbox / Phase 2–7 待规划
+- ✅ Phase 0 脚手架：端到端冒烟通过（网关→user/id，Nacos 发现+路由）→ [`docs/plans/2026-06-17-phase0-脚手架.md`](docs/plans/2026-06-17-phase0-脚手架.md)
+- ✅ Phase 1a id-generator（Snowflake）：完成，单测全绿，经网关可用 → [`docs/plans/2026-06-17-phase1a-id-generator-snowflake.md`](docs/plans/2026-06-17-phase1a-id-generator-snowflake.md)
+- 🚧 Phase 1b id-generator（号段/Leaf-segment）进行中
+- ⏳ 认证 / content+Outbox / Phase 2–7 待规划
 
 完整路线图见设计文档第八节。
 

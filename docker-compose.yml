@@ -16,7 +16,7 @@ services:
       - MYSQL_ROOT_PASSWORD=root123
       - MYSQL_DATABASE=nanyong
     ports:
-      - "3306:3306"
+      - "3307:3306"   # 宿主机本地已占用 3306（原生 MySQL），改映射到 3307
     volumes:
       - ./docker/data/mysql:/var/lib/mysql
 
@@ -43,4 +43,4 @@ services:
     command: sh mqbroker -n rocketmq-namesrv:9876 --enable-proxy
     ports:
       - "10911:10911"
-      - "8081:8081"
+      - "8089:8081"   # 宿主机 8081 已被占用，proxy 端口改映射到 8089

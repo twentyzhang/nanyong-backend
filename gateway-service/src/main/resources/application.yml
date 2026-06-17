@@ -16,3 +16,7 @@ spring:
           uri: lb://user-service
           predicates:
             - Path=/api/users/**
+        - id: id-generator
+          uri: lb://id-generator
+          predicates:
+            - Path=/api/id/**
