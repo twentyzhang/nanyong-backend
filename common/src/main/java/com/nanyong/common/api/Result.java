@@ -14,8 +14,11 @@ public class Result<T> {
         this.data = data;
     }
 
+    /** 成功码统一为 200（见 dev-rules.md 接口规范）。 */
+    public static final int SUCCESS = 200;
+
     public static <T> Result<T> ok(T data) {
-        return new Result<>(0, "ok", data);
+        return new Result<>(SUCCESS, "ok", data);
     }
 
     public static <T> Result<T> fail(int code, String message) {

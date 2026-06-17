@@ -18,7 +18,7 @@ class PingControllerTest {
     void ping_returns_pong_wrapped_in_result() throws Exception {
         mockMvc.perform(get("/api/users/ping"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.message").value("ok"))
                 .andExpect(jsonPath("$.data").value("pong"));
     }

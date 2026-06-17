@@ -26,7 +26,7 @@ class SegmentControllerTest {
         when(segmentIdService.nextId(eq("content"))).thenReturn(42L);
         mockMvc.perform(get("/api/id/segment").param("bizTag", "content"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(42));
     }
 

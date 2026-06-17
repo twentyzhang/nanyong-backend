@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ResultTest {
 
     @Test
-    void ok_wraps_data_with_zero_code() {
+    void ok_wraps_data_with_success_code() {
         Result<String> r = Result.ok("pong");
-        assertEquals(0, r.getCode());
+        assertEquals(200, r.getCode());
         assertEquals("ok", r.getMessage());
         assertEquals("pong", r.getData());
     }

@@ -21,7 +21,7 @@ class IdControllerTest {
     void single_returns_positive_id() throws Exception {
         mockMvc.perform(get("/api/id/snowflake"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").isNumber());
     }
 
@@ -29,7 +29,7 @@ class IdControllerTest {
     void batch_returns_requested_count_of_ids() throws Exception {
         mockMvc.perform(get("/api/id/snowflake/batch").param("count", "5"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.length()").value(5));
     }
 
