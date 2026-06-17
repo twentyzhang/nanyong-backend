@@ -77,7 +77,7 @@
 
 ## 5. 与需求文档的不一致 / 待对齐项
 
-> 说明：prompt 提到的 `docs/requirements.md` 不存在；项目需求文档实为 `docs/需求规格说明.md`（`docs/reference/requirements.md` 是另一示例项目「南鲸商城」，非本项目需求）。以下对照 `docs/需求规格说明.md`：
+> 对照 `docs/requirements.md`（`docs/reference/requirements.md` 是另一示例项目「南鲸商城」，非本项目需求）：
 
 | # | 不一致/缺口 | 说明 |
 |---|---|---|
@@ -94,4 +94,4 @@
 
 - ✅ 已实现：F1 认证、F2 唯一 ID、F10.1 注册发现、F10.2 网关路由+鉴权。
 - 🚧 下一步：F3 内容（content-service + Outbox，首次用 MQ）。
-- ⏳ 其余见 `需求规格说明.md` 第 6 节与路线图。
+- ⏳ 其余见 `requirements.md` 第 6 节与路线图。

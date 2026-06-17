@@ -1,6 +1,6 @@
 # 南雍社 · 开发约束规范（Dev Rules）
 
-> 从现有代码与 `需求规格说明.md` 提取，约束后续（含 AI 生成）代码。**新代码必须遵守本规范。**
+> 从现有代码与 `requirements.md` 提取，约束后续（含 AI 生成）代码。**新代码必须遵守本规范。**
 > 最近更新：2026-06-17
 
 ---
@@ -33,15 +33,16 @@
 ### 2.1 统一响应格式
 所有接口返回 `com.nanyong.common.api.Result<T>`：
 ```json
-{ "code": 0, "message": "ok", "data": <T> }
+{ "code": 200, "message": "ok", "data": <T> }
 ```
-- `code=0` 成功；非 0 为业务错误码。`Result.ok(data)` / `Result.fail(code, message)`。
+- **`code=200` 成功**；非 200 为业务错误码。`Result.ok(data)`（code=200）/ `Result.fail(code, message)`。
+- 业务异常统一抛 `com.nanyong.common.exception.BusinessException(code, msg)`，由各服务 `@RestControllerAdvice` 全局处理器封成 `Result`（HTTP 多为 200，错误体现在 `code`）。
 
 ### 2.2 错误码定义
 | code | 含义 |
 |---|---|
-| 0 | 成功 |
-| 400 | 参数非法 |
+| 200 | 成功 |
+| 400 | 参数非法（含校验失败） |
 | 401 | 未认证 / 凭证错误 |
 | 403 | 无权限（预留） |
 | 404 | 资源不存在（预留） |
@@ -49,9 +50,12 @@
 | 500 | 服务内部错误（预留） |
 
 ### 2.3 分页格式（约定，新接口遵循）
-- 请求参数：`page`（从 1 起）、`size`（默认 20，上限 100）。
-- 响应 `data`：`{ "total": <long>, "page": <int>, "size": <int>, "list": [...] }`。
-> 列表类接口一律**后端分页**，禁止全量返回。建议在 common 增加 `PageResult<T>` 承载。
+- 请求参数：`current`（当前页，从 1 起）、`size`（默认 20，上限 100）。
+- 响应 `data` 用 `com.nanyong.common.api.PageResult<T>`：`{ "records": [...], "total": <long>, "size": <int>, "current": <int>, "pages": <int> }`。
+> 列表类接口一律**后端分页**，禁止全量返回。
+
+### 2.5 数据库规范
+见 `database-design.md`：业务表必含 `id/created_at/updated_at/deleted`（逻辑删除，禁物理删除）；主键用全局 ID（禁自增）；每服务独立 schema。
 
 ### 2.4 鉴权约定
 - 除白名单外，请求经网关校验 access token；下游从 `X-User-Id` 头取当前用户，**不自行解析 token**。
@@ -101,4 +105,4 @@
 9. **id**：需要全局 id 经 Feign 调 id-generator，禁止自增主键。
 10. **网关接入**：在 gateway `routes` 加路由；公开接口加白名单。
 11. **测试**：控制器 `@WebMvcTest`（mock service）、仓库 `@JdbcTest`+H2、纯逻辑普通单测；TDD 红→绿→提交。
-12. **契约先行**：先在该阶段 `plans/` 写接口契约，再实现（见 `接口文档说明.md`）。
+12. **契约先行**：先在该阶段 `plans/` 写接口契约，再实现（见 `api-spec.md`）。

@@ -60,16 +60,16 @@ curl http://localhost:8080/api/users/ping # {"code":0,"message":"ok","data":"pon
 
 | 文档 | 用途 |
 |---|---|
-| [`docs/进度.md`](docs/进度.md) | 看「开发进度」（全局任务/当前/下一步/里程碑，权威） |
-| [`docs/需求规格说明.md`](docs/需求规格说明.md) | 看「为谁做、做什么」（角色/功能模块/实体） |
+| [`process.md`](process.md) | 看「开发进度」（全局进度/当前/下一步/技术债，权威，根目录） |
+| [`debug.md`](debug.md) | 看「踩过的 bug 与解决方案」（根目录） |
+| [`docs/requirements.md`](docs/requirements.md) | 看「为谁做、做什么」（角色/功能模块/实体） |
 | [`docs/architecture.md`](docs/architecture.md) | 看「全局架构现状」（服务全景/通信/技术栈/数据库归属） |
 | [`docs/dev-rules.md`](docs/dev-rules.md) | 看「开发约束规范」（服务边界/接口/命名/新服务规范） |
+| [`docs/api-spec.md`](docs/api-spec.md) | 看「接口规范与清单」（机制/契约先行/端点） |
+| [`docs/database-design.md`](docs/database-design.md) | 看「数据库设计」（归属/表结构/规约） |
 | [`docs/services/`](docs/services/) | 看「各服务现状」（功能/接口/未实现） |
 | [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md) | 看「为什么这么设计」（含实现期决策） |
-| [`docs/接口清单.md`](docs/接口清单.md) | 看「现有服务的接口」（端点/请求/响应/错误码） |
-| [`docs/接口文档说明.md`](docs/接口文档说明.md) | 看「接口契约机制与 API-first 约定」 |
 | [`docs/实现细节.md`](docs/实现细节.md) | 看「已落地代码的具体实现」 |
-| [`docs/踩坑记录.md`](docs/踩坑记录.md) | 看「踩过的 bug 与解决方案」 |
 | [`docs/上手指南.md`](docs/上手指南.md) | 看「现状 + 怎么跑」 |
 | [`docs/plans/`](docs/plans/) | 看「每个 phase 具体怎么做」 |
 | [`docs/reference/`](docs/reference/) | 《亿级流量》分章学习笔记 |
