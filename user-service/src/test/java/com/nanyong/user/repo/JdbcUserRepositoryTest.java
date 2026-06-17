@@ -1,0 +1,62 @@
+package com.nanyong.user.repo;
+
+import com.nanyong.user.domain.User;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@JdbcTest
+@Import(JdbcUserRepository.class)
+@TestPropertySource(properties = "spring.sql.init.mode=never")
+class JdbcUserRepositoryTest {
+
+    @Autowired
+    JdbcTemplate jdbc;
+    @Autowired
+    JdbcUserRepository repo;
+
+    @BeforeEach
+    void setup() {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS users (" +
+                "id BIGINT PRIMARY KEY, username VARCHAR(64) NOT NULL UNIQUE, " +
+                "password_hash VARCHAR(100) NOT NULL, nickname VARCHAR(64), " +
+                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+        jdbc.update("DELETE FROM users");
+    }
+
+    @Test
+    void save_then_find_by_username() {
+        repo.save(new User(100L, "alice", "hash1", "Alice"));
+        Optional<User> found = repo.findByUsername("alice");
+        assertTrue(found.isPresent());
+        assertEquals(100L, found.get().id());
+        assertEquals("hash1", found.get().passwordHash());
+    }
+
+    @Test
+    void save_then_find_by_id() {
+        repo.save(new User(200L, "carol", "h", "Carol"));
+        assertEquals("carol", repo.findById(200L).orElseThrow().username());
+    }
+
+    @Test
+    void exists_by_username() {
+        assertFalse(repo.existsByUsername("bob"));
+        repo.save(new User(101L, "bob", "h", null));
+        assertTrue(repo.existsByUsername("bob"));
+    }
+
+    @Test
+    void find_missing_returns_empty() {
+        assertTrue(repo.findByUsername("ghost").isEmpty());
+        assertTrue(repo.findById(999L).isEmpty());
+    }
+}
