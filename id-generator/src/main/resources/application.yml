@@ -7,6 +7,15 @@ spring:
     nacos:
       discovery:
         server-addr: 127.0.0.1:8848
+  datasource:
+    url: jdbc:mysql://localhost:3307/nanyong?useSSL=false&serverTimezone=UTC&characterEncoding=utf8mb4
+    username: root
+    password: root123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 id:
   snowflake:
     datacenter-id: 0

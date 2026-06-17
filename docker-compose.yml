@@ -20,15 +20,19 @@ services:
     volumes:
       - ./docker/data/mysql:/var/lib/mysql
 
+  # 按需启动：docker compose --profile cache up -d
   redis:
     image: redis:7.2
     container_name: redis
+    profiles: ["cache"]
     ports:
       - "6379:6379"
 
+  # 按需启动：docker compose --profile mq up -d
   rocketmq-namesrv:
     image: apache/rocketmq:5.2.0
     container_name: rocketmq-namesrv
+    profiles: ["mq"]
     command: sh mqnamesrv
     ports:
       - "9876:9876"
@@ -36,6 +40,7 @@ services:
   rocketmq-broker:
     image: apache/rocketmq:5.2.0
     container_name: rocketmq-broker
+    profiles: ["mq"]
     depends_on:
       - rocketmq-namesrv
     environment:
