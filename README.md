@@ -57,7 +57,9 @@ curl http://localhost:8080/api/users/ping # {"code":0,"message":"ok","data":"pon
 
 | 文档 | 用途 |
 |---|---|
-| [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md) | 看「为什么这么设计」 |
+| [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md) | 看「为什么这么设计」（含实现期决策） |
+| [`docs/实现细节.md`](docs/实现细节.md) | 看「已落地代码的具体实现」 |
+| [`docs/踩坑记录.md`](docs/踩坑记录.md) | 看「踩过的 bug 与解决方案」 |
 | [`docs/上手指南.md`](docs/上手指南.md) | 看「现状 + 怎么跑」 |
 | [`docs/plans/`](docs/plans/) | 看「每个 phase 具体怎么做」 |
 | [`docs/reference/`](docs/reference/) | 《亿级流量》分章学习笔记 |
