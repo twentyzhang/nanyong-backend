@@ -1,10 +1,10 @@
 package com.nanyong.user.web;
 
 import com.nanyong.common.api.Result;
-import com.nanyong.user.service.AuthException;
 import com.nanyong.user.service.AuthService;
 import com.nanyong.user.service.TokenPair;
 import com.nanyong.user.web.dto.AuthDtos.*;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -20,33 +20,21 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public Result<RegisterResponse> register(@RequestBody RegisterRequest req) {
-        try {
-            long id = authService.register(req.username(), req.password());
-            return Result.ok(new RegisterResponse(id));
-        } catch (AuthException e) {
-            return Result.fail(e.getCode(), e.getMessage());
-        }
+    public Result<RegisterResponse> register(@Valid @RequestBody RegisterRequest req) {
+        long id = authService.register(req.username(), req.password());
+        return Result.ok(new RegisterResponse(id));
     }
 
     @PostMapping("/login")
-    public Result<TokenResponse> login(@RequestBody LoginRequest req) {
-        try {
-            TokenPair tp = authService.login(req.username(), req.password());
-            return Result.ok(new TokenResponse(tp.accessToken(), tp.refreshToken()));
-        } catch (AuthException e) {
-            return Result.fail(e.getCode(), e.getMessage());
-        }
+    public Result<TokenResponse> login(@Valid @RequestBody LoginRequest req) {
+        TokenPair tp = authService.login(req.username(), req.password());
+        return Result.ok(new TokenResponse(tp.accessToken(), tp.refreshToken()));
     }
 
     @PostMapping("/refresh")
-    public Result<TokenResponse> refresh(@RequestBody RefreshRequest req) {
-        try {
-            TokenPair tp = authService.refresh(req.refreshToken());
-            return Result.ok(new TokenResponse(tp.accessToken(), tp.refreshToken()));
-        } catch (AuthException e) {
-            return Result.fail(e.getCode(), e.getMessage());
-        }
+    public Result<TokenResponse> refresh(@Valid @RequestBody RefreshRequest req) {
+        TokenPair tp = authService.refresh(req.refreshToken());
+        return Result.ok(new TokenResponse(tp.accessToken(), tp.refreshToken()));
     }
 
     @PostMapping("/logout")

@@ -1,6 +1,7 @@
 package com.nanyong.id.web;
 
 import com.nanyong.common.api.Result;
+import com.nanyong.common.exception.BusinessException;
 import com.nanyong.id.snowflake.SnowflakeIdGenerator;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,7 +31,7 @@ public class IdController {
     @GetMapping("/snowflake/batch")
     public Result<List<Long>> batch(@RequestParam(defaultValue = "1") int count) {
         if (count < 1 || count > MAX_BATCH) {
-            return Result.fail(400, "count must be in [1," + MAX_BATCH + "]");
+            throw new BusinessException(400, "count must be in [1," + MAX_BATCH + "]");
         }
         List<Long> ids = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {

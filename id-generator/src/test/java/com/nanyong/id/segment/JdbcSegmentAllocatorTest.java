@@ -48,6 +48,7 @@ class JdbcSegmentAllocatorTest {
 
     @Test
     void unknown_biz_tag_throws() {
-        assertThrows(IllegalArgumentException.class, () -> allocator.nextSegment("nope"));
+        assertThrows(com.nanyong.common.exception.BusinessException.class,
+                () -> allocator.nextSegment("nope"));
     }
 }

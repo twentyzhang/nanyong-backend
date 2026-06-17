@@ -28,7 +28,9 @@ class JdbcUserRepositoryTest {
         jdbc.execute("CREATE TABLE IF NOT EXISTS users (" +
                 "id BIGINT PRIMARY KEY, username VARCHAR(64) NOT NULL UNIQUE, " +
                 "password_hash VARCHAR(100) NOT NULL, nickname VARCHAR(64), " +
-                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
+                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                "deleted TINYINT NOT NULL DEFAULT 0)");
         jdbc.update("DELETE FROM users");
     }
 

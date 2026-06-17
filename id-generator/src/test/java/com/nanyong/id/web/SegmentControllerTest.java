@@ -33,7 +33,7 @@ class SegmentControllerTest {
     @Test
     void unknown_biz_tag_returns_400() throws Exception {
         when(segmentIdService.nextId(eq("nope")))
-                .thenThrow(new IllegalArgumentException("unknown bizTag: nope"));
+                .thenThrow(new com.nanyong.common.exception.BusinessException(400, "unknown bizTag: nope"));
         mockMvc.perform(get("/api/id/segment").param("bizTag", "nope"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(400));

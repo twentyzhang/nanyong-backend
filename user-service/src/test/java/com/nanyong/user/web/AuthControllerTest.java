@@ -55,6 +55,14 @@ class AuthControllerTest {
     }
 
     @Test
+    void should_return400_when_username_blank() throws Exception {
+        mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"\",\"password\":\"pw123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400));
+    }
+
+    @Test
     void logout_reads_user_id_header() throws Exception {
         mockMvc.perform(post("/api/users/logout").header("X-User-Id", "1001"))
                 .andExpect(status().isOk())

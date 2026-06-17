@@ -1,5 +1,6 @@
 package com.nanyong.id.segment;
 
+import com.nanyong.common.exception.BusinessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +21,7 @@ public class JdbcSegmentAllocator implements SegmentAllocator {
         int updated = jdbc.update(
                 "UPDATE leaf_alloc SET max_id = max_id + step WHERE biz_tag = ?", bizTag);
         if (updated == 0) {
-            throw new IllegalArgumentException("unknown bizTag: " + bizTag);
+            throw new BusinessException(400, "unknown bizTag: " + bizTag);
         }
         return jdbc.queryForObject(
                 "SELECT max_id, step FROM leaf_alloc WHERE biz_tag = ?",

@@ -19,10 +19,6 @@ public class SegmentController {
 
     @GetMapping("/segment")
     public Result<Long> segment(@RequestParam String bizTag) {
-        try {
-            return Result.ok(segmentIdService.nextId(bizTag));
-        } catch (IllegalArgumentException e) {
-            return Result.fail(400, e.getMessage());
-        }
+        return Result.ok(segmentIdService.nextId(bizTag));
     }
 }

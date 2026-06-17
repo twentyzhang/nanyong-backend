@@ -26,7 +26,7 @@ public class JdbcUserRepository implements UserRepository {
     @Override
     public boolean existsByUsername(String username) {
         Integer n = jdbc.queryForObject(
-                "SELECT COUNT(1) FROM users WHERE username = ?", Integer.class, username);
+                "SELECT COUNT(1) FROM users WHERE username = ? AND deleted = 0", Integer.class, username);
         return n != null && n > 0;
     }
 
@@ -40,7 +40,7 @@ public class JdbcUserRepository implements UserRepository {
     public Optional<User> findByUsername(String username) {
         try {
             return Optional.ofNullable(jdbc.queryForObject(
-                    "SELECT id, username, password_hash, nickname FROM users WHERE username = ?",
+                    "SELECT id, username, password_hash, nickname FROM users WHERE username = ? AND deleted = 0",
                     MAPPER, username));
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();
@@ -51,7 +51,7 @@ public class JdbcUserRepository implements UserRepository {
     public Optional<User> findById(long id) {
         try {
             return Optional.ofNullable(jdbc.queryForObject(
-                    "SELECT id, username, password_hash, nickname FROM users WHERE id = ?",
+                    "SELECT id, username, password_hash, nickname FROM users WHERE id = ? AND deleted = 0",
                     MAPPER, id));
         } catch (EmptyResultDataAccessException e) {
             return Optional.empty();

@@ -1,9 +1,20 @@
 package com.nanyong.user.web.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class AuthDtos {
-    public record RegisterRequest(String username, String password) {}
-    public record LoginRequest(String username, String password) {}
-    public record RefreshRequest(String refreshToken) {}
+    public record RegisterRequest(
+            @NotBlank(message = "username must not be blank") String username,
+            @NotBlank(message = "password must not be blank") String password) {}
+
+    public record LoginRequest(
+            @NotBlank(message = "username must not be blank") String username,
+            @NotBlank(message = "password must not be blank") String password) {}
+
+    public record RefreshRequest(
+            @NotBlank(message = "refreshToken must not be blank") String refreshToken) {}
+
     public record TokenResponse(String accessToken, String refreshToken) {}
+
     public record RegisterResponse(long userId) {}
 }
