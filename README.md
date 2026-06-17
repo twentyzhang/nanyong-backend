@@ -38,8 +38,10 @@ Java 17 · Spring Boot 3.2 · Spring Cloud 2023 · **Spring Cloud Alibaba**（Na
 - ✅ 设计定稿 → [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md)
 - ✅ Phase 0 脚手架：端到端冒烟通过（网关→user/id，Nacos 发现+路由）→ [`docs/plans/2026-06-17-phase0-脚手架.md`](docs/plans/2026-06-17-phase0-脚手架.md)
 - ✅ Phase 1a id-generator（Snowflake）：完成，单测全绿，经网关可用 → [`docs/plans/2026-06-17-phase1a-id-generator-snowflake.md`](docs/plans/2026-06-17-phase1a-id-generator-snowflake.md)
-- ✅ Phase 1b id-generator（号段/Leaf-segment）：双 buffer 预加载 + `/api/id/segment`，18 单测全绿（端到端冒烟待 Docker 恢复）
-- ⏳ 认证 / content+Outbox / Phase 2–7 待规划
+- ✅ Phase 1b id-generator（号段/Leaf-segment）：双 buffer 预加载 + `/api/id/segment`，18 单测全绿
+- ✅ Phase 1c user-service 认证：双令牌 JWT（access+refresh）、BCrypt、refresh 存 Redis、滑动续期、Feign 取 Snowflake 用户 ID，20 单测全绿
+- 🚧 Phase 1d 网关全局鉴权过滤器（下一步）
+- ⏳ content+Outbox / Phase 2–7 待规划
 
 完整路线图见设计文档第八节。
 
