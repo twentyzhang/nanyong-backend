@@ -1,0 +1,71 @@
+package com.nanyong.user.web;
+
+import com.nanyong.user.service.AuthException;
+import com.nanyong.user.service.AuthService;
+import com.nanyong.user.service.TokenPair;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(AuthController.class)
+class AuthControllerTest {
+
+    @Autowired
+    MockMvc mockMvc;
+    @MockBean
+    AuthService authService;
+
+    @Test
+    void register_returns_user_id() throws Exception {
+        when(authService.register(eq("alice"), eq("pw123456"))).thenReturn(1001L);
+        mockMvc.perform(post("/api/users/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"password\":\"pw123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.userId").value(1001));
+    }
+
+    @Test
+    void login_returns_tokens() throws Exception {
+        when(authService.login(eq("alice"), eq("pw123456")))
+                .thenReturn(new TokenPair("acc", "ref"));
+        mockMvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"alice\",\"password\":\"pw123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accessToken").value("acc"))
+                .andExpect(jsonPath("$.data.refreshToken").value("ref"));
+    }
+
+    @Test
+    void login_bad_credentials_returns_code_401() throws Exception {
+        when(authService.login(anyString(), anyString()))
+                .thenThrow(new AuthException(401, "bad credentials"));
+        mockMvc.perform(post("/api/users/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"a\",\"password\":\"b\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(401));
+    }
+
+    @Test
+    void logout_reads_user_id_header() throws Exception {
+        mockMvc.perform(post("/api/users/logout").header("X-User-Id", "1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0));
+        verify(authService).logout(1001L);
+    }
+
+    @Test
+    void me_returns_user_id_from_header() throws Exception {
+        mockMvc.perform(get("/api/users/me").header("X-User-Id", "1001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.userId").value(1001));
+    }
+}
