@@ -60,6 +60,7 @@ curl http://localhost:8080/api/users/ping # {"code":0,"message":"ok","data":"pon
 
 | 文档 | 用途 |
 |---|---|
+| [`docs/进度.md`](docs/进度.md) | 看「开发进度」（全局任务/当前/下一步/里程碑，权威） |
 | [`docs/需求规格说明.md`](docs/需求规格说明.md) | 看「为谁做、做什么」（角色/功能模块/实体） |
 | [`docs/architecture.md`](docs/architecture.md) | 看「全局架构现状」（服务全景/通信/技术栈/数据库归属） |
 | [`docs/dev-rules.md`](docs/dev-rules.md) | 看「开发约束规范」（服务边界/接口/命名/新服务规范） |
