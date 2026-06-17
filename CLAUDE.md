@@ -62,9 +62,10 @@ gateway-service/ user-service/ ...   # 各微服务，随 phase 新增
 - ✅ 设计定稿
 - ✅ Phase 0 脚手架：端到端冒烟通过（网关→user/id，Nacos 发现+路由）
 - ✅ Phase 1a id-generator（Snowflake，8002）：12 单测全绿，经网关可用
-- 🚧 Phase 1b id-generator 号段(Leaf-segment)模式（依赖 MySQL@3307）进行中
+- ✅ Phase 1b id-generator 号段(Leaf-segment)：双buffer预加载 + `/api/id/segment`，18 单测全绿；端到端冒烟待 Docker 恢复
 - ⏳ user 认证、content+Outbox、Phase 2–7
-- 基础设施：MySQL 宿主端口 **3307**（非3306）、RocketMQ proxy 8089；本机有 HTTP_PROXY，自测 curl 加 `--noproxy '*'`
+- 基础设施：MySQL 宿主端口 **3307**（非3306）、RocketMQ proxy 8089；redis/rocketmq 在 compose **profiles**(`cache`/`mq`)，默认不起，按需 `docker compose --profile <name> up -d`
+- 本机有 HTTP_PROXY，自测 curl 加 `--noproxy '*'`；DAO 测试用 H2 内存库（Testcontainers 因 Docker 不稳暂缓，见踩坑 B9）
 - 后端单仓；前端将另起，后续按对接文档开发
 
 ## 常用命令
