@@ -60,7 +60,10 @@ curl http://localhost:8080/api/users/ping # {"code":0,"message":"ok","data":"pon
 
 | 文档 | 用途 |
 |---|---|
-| [`docs/需求规格说明.md`](docs/需求规格说明.md) | 看「为谁做、做什么」（涉众/功能特性/NFR） |
+| [`docs/需求规格说明.md`](docs/需求规格说明.md) | 看「为谁做、做什么」（角色/功能模块/实体） |
+| [`docs/architecture.md`](docs/architecture.md) | 看「全局架构现状」（服务全景/通信/技术栈/数据库归属） |
+| [`docs/dev-rules.md`](docs/dev-rules.md) | 看「开发约束规范」（服务边界/接口/命名/新服务规范） |
+| [`docs/services/`](docs/services/) | 看「各服务现状」（功能/接口/未实现） |
 | [`docs/架构设计与决策记录.md`](docs/架构设计与决策记录.md) | 看「为什么这么设计」（含实现期决策） |
 | [`docs/接口清单.md`](docs/接口清单.md) | 看「现有服务的接口」（端点/请求/响应/错误码） |
 | [`docs/接口文档说明.md`](docs/接口文档说明.md) | 看「接口契约机制与 API-first 约定」 |

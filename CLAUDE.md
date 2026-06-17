@@ -23,6 +23,7 @@
 - **分布式事务**：用**事务性 Outbox 模式**，**不用 Seata**。CDC（Debezium）版作进阶。
 - **发布链路纯事件驱动**：content-service 写库 + 写 outbox 同一本地事务，经 MQ 投递；下游（ai/feed/counter/ranking）消费，**必须幂等**（事件去重表）。content-service 不直接 RPC 调下游。
 - **包名**：`com.nanyong.<service>`；统一响应用 `common` 模块的 `Result`。
+- **生成代码必须遵守 `docs/dev-rules.md`**（服务边界、接口/错误码/分页规范、命名规范、新增服务标准模块）与 `docs/architecture.md`（服务边界与通信方式）。各服务现状见 `docs/services/<service>.md`。
 - **编译标志**：父 POM 未继承 `spring-boot-starter-parent`，已在 `maven-compiler-plugin` 手动开启 `-parameters`；改动编译器配置后需 `mvn clean`（增量编译不会重编未变源文件）。
 - 按 phase 推进，每个 phase 各出一份计划，且应独立可运行可测试。
 
