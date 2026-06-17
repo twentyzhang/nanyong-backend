@@ -13,6 +13,7 @@
         <module>common</module>
         <module>gateway-service</module>
         <module>user-service</module>
+        <module>id-generator</module>
     </modules>
 
     <properties>
@@ -66,5 +67,16 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+            <!-- 未继承 spring-boot-starter-parent，需手动开启 -parameters，
+                 否则 @RequestParam 等需显式写 name，否则反射拿不到参数名 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 </project>
