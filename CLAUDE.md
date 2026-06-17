@@ -22,6 +22,7 @@
 - **分布式事务**：用**事务性 Outbox 模式**，**不用 Seata**。CDC（Debezium）版作进阶。
 - **发布链路纯事件驱动**：content-service 写库 + 写 outbox 同一本地事务，经 MQ 投递；下游（ai/feed/counter/ranking）消费，**必须幂等**（事件去重表）。content-service 不直接 RPC 调下游。
 - **包名**：`com.nanyong.<service>`；统一响应用 `common` 模块的 `Result`。
+- **编译标志**：父 POM 未继承 `spring-boot-starter-parent`，已在 `maven-compiler-plugin` 手动开启 `-parameters`；改动编译器配置后需 `mvn clean`（增量编译不会重编未变源文件）。
 - 按 phase 推进，每个 phase 各出一份计划，且应独立可运行可测试。
 
 ## 文档维护（每次改动后及时更新）
@@ -57,6 +58,7 @@ gateway-service/ user-service/ ...   # 各微服务，随 phase 新增
 
 - ✅ 设计定稿
 - 🚧 Phase 0 脚手架：父pom/common/gateway/user-service 代码就绪，单测全绿并已提交；**待 Docker 端到端冒烟**
+- 🚧 Phase 1a id-generator（Snowflake，端口 8002）：✅ 完成，12 个单测全绿；待 1b 号段(MySQL)、user 认证、content+Outbox
 - 后端单仓；前端将另起，后续按对接文档开发
 
 ## 常用命令
