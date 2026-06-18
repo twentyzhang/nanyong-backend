@@ -5,7 +5,7 @@
 
 ## 1. 已实现的接口列表
 
-统一响应 `Result<T>`（`code=0` 成功）。Controller：`AuthController`、`PingController`。
+统一响应 `Result<T>`（`code=200` 成功）。Controller：`AuthController`、`PingController`。
 
 | 方法 | 路径 | 参数 | 响应 data | 错误码 |
 |---|---|---|---|---|

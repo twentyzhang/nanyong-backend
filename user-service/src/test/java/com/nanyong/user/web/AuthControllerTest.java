@@ -95,4 +95,13 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(400));
     }
+
+    @Test
+    void change_password_returns_400_when_oldPassword_blank() throws Exception {
+        mockMvc.perform(post("/api/users/password").header("X-User-Id", "1001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"oldPassword\":\"\",\"newPassword\":\"newpass123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400));
+    }
 }
