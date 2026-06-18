@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /** 校验网关注入的内部共享密钥头；缺失/不符 → 401。仅 servlet 服务启用（见自动配置）。 */
 public class InternalTokenFilter extends OncePerRequestFilter {
@@ -29,6 +30,6 @@ public class InternalTokenFilter extends OncePerRequestFilter {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType("application/json;charset=UTF-8");
         String body = "{\"code\":401,\"message\":\"missing or invalid internal token\",\"data\":null}";
-        response.getWriter().write(body);
+        response.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
     }
 }

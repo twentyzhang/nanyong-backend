@@ -37,6 +37,7 @@ class InternalTokenFilterTest {
 
         assertNull(chain.getRequest(), "缺密钥不应放行");
         assertEquals(401, res.getStatus());
+        assertTrue(res.getContentAsString().contains("\"code\":401"));
     }
 
     @Test
