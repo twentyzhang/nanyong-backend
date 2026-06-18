@@ -53,6 +53,7 @@
 | POST | `/refresh` | 白名单 | `{refreshToken}` | `{accessToken, refreshToken}` | 400 / 401 refresh 无效 |
 | POST | `/logout` | 需 access | 头 `X-User-Id` | `null` | — |
 | GET | `/me` | 需 access | 头 `X-User-Id` | `{userId}` | — |
+| POST | `/password` | 需 access | 头 `X-User-Id`，body `{oldPassword, newPassword}` | `null` | 400 参数空 / 401 旧密码错误 |
 | GET | `/ping` | 白名单 | — | `"pong"` | — |
 
 - access 30min（网关校验）、refresh 7d（Redis `refresh:{userId}`）；刷新仅在 refresh 剩余 <1 天滑动续期，不全量轮换。密码 BCrypt。

@@ -17,4 +17,8 @@ public class AuthDtos {
     public record TokenResponse(String accessToken, String refreshToken) {}
 
     public record RegisterResponse(long userId) {}
+
+    public record ChangePasswordRequest(
+            @NotBlank(message = "oldPassword must not be blank") String oldPassword,
+            @NotBlank(message = "newPassword must not be blank") String newPassword) {}
 }

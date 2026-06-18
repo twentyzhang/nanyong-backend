@@ -47,4 +47,11 @@ public class AuthController {
     public Result<Map<String, Object>> me(@RequestHeader("X-User-Id") long userId) {
         return Result.ok(Map.of("userId", userId));
     }
+
+    @PostMapping("/password")
+    public Result<Void> changePassword(@RequestHeader("X-User-Id") long userId,
+                                       @Valid @RequestBody ChangePasswordRequest req) {
+        authService.changePassword(userId, req.oldPassword(), req.newPassword());
+        return Result.ok(null);
+    }
 }

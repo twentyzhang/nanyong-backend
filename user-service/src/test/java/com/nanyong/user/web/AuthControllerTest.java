@@ -76,4 +76,23 @@ class AuthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.userId").value(1001));
     }
+
+    @Test
+    void change_password_returns_200_and_calls_service() throws Exception {
+        mockMvc.perform(post("/api/users/password").header("X-User-Id", "1001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"oldPassword\":\"pw123456\",\"newPassword\":\"newpass123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+        verify(authService).changePassword(1001L, "pw123456", "newpass123");
+    }
+
+    @Test
+    void change_password_returns_400_when_newPassword_blank() throws Exception {
+        mockMvc.perform(post("/api/users/password").header("X-User-Id", "1001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"oldPassword\":\"pw123456\",\"newPassword\":\"\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400));
+    }
 }
