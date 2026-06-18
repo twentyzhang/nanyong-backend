@@ -160,6 +160,7 @@ class AuthServiceTest {
         AuthException ex = assertThrows(AuthException.class,
                 () -> auth.changePassword(id, "wrong", "newpass123"));
         assertEquals(401, ex.getCode());
+        assertEquals("bad credentials", ex.getMessage());
     }
 
     @Test
@@ -167,5 +168,6 @@ class AuthServiceTest {
         AuthException ex = assertThrows(AuthException.class,
                 () -> auth.changePassword(999L, "x", "newpass123"));
         assertEquals(401, ex.getCode());
+        assertEquals("user not found", ex.getMessage());
     }
 }

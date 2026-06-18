@@ -59,6 +59,7 @@ public class JdbcUserRepository implements UserRepository {
     }
 
     @Override
+    /** 直接存入调用方传来的散列；编码由 Service 层负责，勿在此再 encode（防双重编码）。 */
     public void updatePassword(long userId, String newHash) {
         jdbc.update("UPDATE users SET password_hash = ? WHERE id = ? AND deleted = 0", newHash, userId);
     }
