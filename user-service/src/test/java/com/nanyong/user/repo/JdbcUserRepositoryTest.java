@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 
+import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,6 +78,9 @@ class JdbcUserRepositoryTest {
         assertEquals(400L, p.id());
         assertEquals("erin", p.username());
         assertEquals("Erin", p.nickname());
-        assertNotNull(p.createdAt());
+        Instant now = Instant.now();
+        assertTrue(p.createdAt().isAfter(now.minusSeconds(3600))
+                        && p.createdAt().isBefore(now.plusSeconds(3600)),
+                "createdAt 应为接近当前时间的真实时间戳（防列映射错配）");
     }
 }

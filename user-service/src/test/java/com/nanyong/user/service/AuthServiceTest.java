@@ -182,6 +182,7 @@ class AuthServiceTest {
         UserProfile p = auth.getProfile(id);
         assertEquals(id, p.id());
         assertEquals("alice", p.username());
+        assertEquals("用户" + id, p.nickname());
     }
 
     @Test
