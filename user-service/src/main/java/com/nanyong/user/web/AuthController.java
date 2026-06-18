@@ -1,13 +1,12 @@
 package com.nanyong.user.web;
 
 import com.nanyong.common.api.Result;
+import com.nanyong.user.domain.UserProfile;
 import com.nanyong.user.service.AuthService;
 import com.nanyong.user.service.TokenPair;
 import com.nanyong.user.web.dto.AuthDtos.*;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -44,8 +43,9 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public Result<Map<String, Object>> me(@RequestHeader("X-User-Id") long userId) {
-        return Result.ok(Map.of("userId", userId));
+    public Result<UserProfileResponse> me(@RequestHeader("X-User-Id") long userId) {
+        UserProfile p = authService.getProfile(userId);
+        return Result.ok(new UserProfileResponse(p.id(), p.username(), p.nickname(), p.createdAt()));
     }
 
     @PostMapping("/password")

@@ -13,7 +13,7 @@
 | POST | `/api/users/login` | body `{username, password}` | `{accessToken, refreshToken}` | 401 凭证错误 |
 | POST | `/api/users/refresh` | body `{refreshToken}` | `{accessToken, refreshToken}` | 401 refresh 无效/过期/已下线 |
 | POST | `/api/users/logout` | header `X-User-Id` | `null` | — |
-| GET | `/api/users/me` | header `X-User-Id` | `{userId}` | — |
+| GET | `/api/users/me` | header `X-User-Id` | `{id, username, nickname, createdAt}` | — |
 | POST | `/api/users/password` | header `X-User-Id`，body `{oldPassword, newPassword}`（均 `@NotBlank`） | `null` | 400 参数空 / 401 旧密码错误 |
 | GET | `/api/users/ping` | — | `"pong"` | — |
 
@@ -49,7 +49,7 @@
 | 功能 | 状态 |
 |---|---|
 | 修改密码 | ✅ 已实现（`POST /api/users/password`） |
-| 修改个人信息（昵称等） | ❌ 未实现（`/me` 仅返回 userId，未含昵称/资料） |
+| 修改个人信息（昵称等） | ❌ 未实现（`/me` 已返回真实资料；昵称修改接口未实现） |
 | 手机号/邮箱/第三方/扫码登录 | ❌ 未实现（需求列为远期） |
 | 多设备会话 / refresh 全量轮换 | ❌ 未实现（当前单设备） |
 | 端到端冒烟（连真 MySQL + Redis） | ⏳ 待 Docker 稳定 |

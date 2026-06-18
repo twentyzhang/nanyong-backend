@@ -71,10 +71,14 @@ class AuthControllerTest {
     }
 
     @Test
-    void me_returns_user_id_from_header() throws Exception {
+    void me_returns_real_profile() throws Exception {
+        when(authService.getProfile(1001L)).thenReturn(
+                new com.nanyong.user.domain.UserProfile(1001L, "alice", "Alice", java.time.Instant.EPOCH));
         mockMvc.perform(get("/api/users/me").header("X-User-Id", "1001"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.userId").value(1001));
+                .andExpect(jsonPath("$.data.id").value(1001))
+                .andExpect(jsonPath("$.data.username").value("alice"))
+                .andExpect(jsonPath("$.data.nickname").value("Alice"));
     }
 
     @Test

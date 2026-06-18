@@ -1,6 +1,7 @@
 package com.nanyong.user.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import java.time.Instant;
 
 public class AuthDtos {
     public record RegisterRequest(
@@ -21,4 +22,6 @@ public class AuthDtos {
     public record ChangePasswordRequest(
             @NotBlank(message = "oldPassword must not be blank") String oldPassword,
             @NotBlank(message = "newPassword must not be blank") String newPassword) {}
+
+    public record UserProfileResponse(long id, String username, String nickname, Instant createdAt) {}
 }

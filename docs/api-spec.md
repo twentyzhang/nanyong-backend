@@ -52,7 +52,7 @@
 | POST | `/login` | 白名单 | `{username, password}` | `{accessToken, refreshToken}` | 400 / 401 凭证错误 |
 | POST | `/refresh` | 白名单 | `{refreshToken}` | `{accessToken, refreshToken}` | 400 / 401 refresh 无效 |
 | POST | `/logout` | 需 access | 头 `X-User-Id` | `null` | — |
-| GET | `/me` | 需 access | 头 `X-User-Id` | `{userId}` | — |
+| GET | `/me` | 需 access | 头 `X-User-Id` | `{id, username, nickname, createdAt}` | — |
 | POST | `/password` | 需 access | 头 `X-User-Id`，body `{oldPassword, newPassword}` | `null` | 400 参数空 / 401 旧密码错误 |
 | GET | `/ping` | 白名单 | — | `"pong"` | — |
 
