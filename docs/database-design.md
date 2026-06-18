@@ -9,11 +9,11 @@
 
 | 服务 | 存储 | 库/Schema |
 |---|---|---|
-| user-service | MySQL（`users`）+ Redis（`refresh:{userId}`） | `nanyong`（现状） |
-| id-generator | MySQL（`leaf_alloc`） | `nanyong`（现状） |
+| user-service | MySQL（`users`）+ Redis（`refresh:{userId}`） | `nanyong_user` |
+| id-generator | MySQL（`leaf_alloc`） | `nanyong_id` |
 | gateway-service | 无 | — |
 
-**隔离现状**：user/id 暂共用同一 MySQL 实例与 `nanyong` 库（仅表级分离）。
+**隔离现状**：user/id 各自独立 schema（`nanyong_user`/`nanyong_id`，共实例）。
 **规则**：**新服务起一律独立 schema**（如 `nanyong_user` / `nanyong_id` / `nanyong_content`），存量后续迁移。详见 `architecture.md` 第 4 节。
 
 ---

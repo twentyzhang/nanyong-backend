@@ -19,6 +19,7 @@ services:
       - "3307:3306"   # 宿主机本地已占用 3306（原生 MySQL），改映射到 3307
     volumes:
       - ./docker/data/mysql:/var/lib/mysql
+      - ./docker/init:/docker-entrypoint-initdb.d
 
   # 按需启动：docker compose --profile cache up -d
   redis:
