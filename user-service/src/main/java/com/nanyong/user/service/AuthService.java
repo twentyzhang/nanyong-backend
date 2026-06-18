@@ -89,4 +89,14 @@ public class AuthService {
     public void logout(long userId) {
         refreshStore.delete(userId);
     }
+
+    public void changePassword(long userId, String oldRawPassword, String newRawPassword) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new AuthException(401, "user not found"));
+        if (!encoder.matches(oldRawPassword, user.passwordHash())) {
+            throw new AuthException(401, "bad credentials");
+        }
+        users.updatePassword(userId, encoder.encode(newRawPassword));
+        refreshStore.delete(userId);
+    }
 }

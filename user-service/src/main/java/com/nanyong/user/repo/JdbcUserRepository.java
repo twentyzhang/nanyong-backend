@@ -57,4 +57,9 @@ public class JdbcUserRepository implements UserRepository {
             return Optional.empty();
         }
     }
+
+    @Override
+    public void updatePassword(long userId, String newHash) {
+        jdbc.update("UPDATE users SET password_hash = ? WHERE id = ? AND deleted = 0", newHash, userId);
+    }
 }

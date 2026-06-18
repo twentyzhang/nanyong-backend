@@ -61,4 +61,11 @@ class JdbcUserRepositoryTest {
         assertTrue(repo.findByUsername("ghost").isEmpty());
         assertTrue(repo.findById(999L).isEmpty());
     }
+
+    @Test
+    void update_password_changes_hash() {
+        repo.save(new User(300L, "dave", "oldhash", "Dave"));
+        repo.updatePassword(300L, "newhash");
+        assertEquals("newhash", repo.findById(300L).orElseThrow().passwordHash());
+    }
 }

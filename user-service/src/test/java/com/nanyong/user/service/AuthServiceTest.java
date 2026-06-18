@@ -29,6 +29,10 @@ class AuthServiceTest {
         public Optional<User> findById(long id) {
             return byName.values().stream().filter(u -> u.id() == id).findFirst();
         }
+        public void updatePassword(long id, String newHash) {
+            findById(id).ifPresent(u -> byName.put(u.username(),
+                    new User(u.id(), u.username(), newHash, u.nickname())));
+        }
     }
 
     static class InMemoryRefreshStore implements RefreshTokenStore {
@@ -138,5 +142,30 @@ class AuthServiceTest {
         auth.login("alice", "pw123456");
         auth.logout(id);
         assertTrue(store.find(id).isEmpty());
+    }
+
+    @Test
+    void should_changePassword_and_revoke_refresh_when_old_password_correct() {
+        long id = auth.register("alice", "pw123456");
+        auth.login("alice", "pw123456");
+        auth.changePassword(id, "pw123456", "newpass123");
+        User u = users.findById(id).orElseThrow();
+        assertTrue(encoder.matches("newpass123", u.passwordHash()), "应存新密码散列");
+        assertTrue(store.find(id).isEmpty(), "改密后应撤销 refresh，强制重登");
+    }
+
+    @Test
+    void should_throw401_when_old_password_wrong() {
+        long id = auth.register("alice", "pw123456");
+        AuthException ex = assertThrows(AuthException.class,
+                () -> auth.changePassword(id, "wrong", "newpass123"));
+        assertEquals(401, ex.getCode());
+    }
+
+    @Test
+    void should_throw401_when_user_not_found_on_change_password() {
+        AuthException ex = assertThrows(AuthException.class,
+                () -> auth.changePassword(999L, "x", "newpass123"));
+        assertEquals(401, ex.getCode());
     }
 }
