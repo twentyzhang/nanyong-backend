@@ -2,7 +2,7 @@
 
 > 开发中踩过的坑与解决方案，避免重复踩坑。**开始新任务前，若涉及的技术点这里有记录，先读再做。**
 > 触发：排查超 3 次才解决 / 依赖冲突 / 配置错误 / 框架非直觉行为 / 并发事务缓存类 bug。
-> 最近更新：2026-06-17
+> 最近更新：2026-06-18
 
 ---
 
@@ -83,6 +83,58 @@ Maven 增量编译只重编变化的源文件；只改了 pom，源码没变，�
 `taskkill //F //IM java.exe` 杀卡住进程；DAO 测试改用 **H2 内存库**（不依赖 Docker）；恢复 Docker 重启 Docker Desktop / `wsl --shutdown`。
 **预防措施：**
 保证 C 盘余量（迁 Docker 数据到 E 盘）；DAO 测试优先 H2，只有验 MySQL 方言才上 Testcontainers。
+
+### [连真 MySQL8 起不来]
+
+**时间：** 2026-06-18
+**服务/模块：** user-service / id-generator 启动（Phase 1 端到端冒烟）
+**问题描述：**
+首次连真实 MySQL 8 启动，先报 `Unsupported character encoding 'utf8mb4'`；修掉后又报 `Public Key Retrieval is not allowed`。此前单测全用 H2，从未连真库，故一直没暴露。
+**根本原因：**
+① JDBC 的 `characterEncoding` 参数要 **Java 字符集名（UTF-8）**，`utf8mb4` 是 MySQL 服务端字符集，驱动不认。② MySQL 8 默认 `caching_sha2_password`，非 SSL 连接需用公钥交换密码，缺 `allowPublicKeyRetrieval=true` 会被拒。
+**解决方案：**
+两服务 datasource URL 改为 `...&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8`。
+**预防措施：**
+JDBC `characterEncoding` 用 `UTF-8`（库/表字符集才用 utf8mb4）；MySQL8 本地非 SSL 连接统一带 `allowPublicKeyRetrieval=true`。脚手架阶段尽早连一次真库，别等冒烟才发现。
+
+### [Feign 缺负载均衡器]
+
+**时间：** 2026-06-18
+**服务/模块：** user-service 启动（Feign 调 id-generator）
+**问题描述：**
+启动报 `No Feign Client for loadBalancing defined. Did you forget to include spring-cloud-starter-loadbalancer?`。
+**根本原因：**
+`IdGeneratorClient` 用 `lb://`（服务名）经服务发现调用，但 user-service 只引了 `spring-cloud-starter-openfeign`，缺 `spring-cloud-starter-loadbalancer`。单测用内存假 `UserIdProvider`，运行时才走真 Feign，故未提前暴露。
+**解决方案：**
+user-service `pom.xml` 加 `spring-cloud-starter-loadbalancer`。
+**预防措施：**
+凡用 Feign + `lb://`/服务名的服务，必带 loadbalancer starter（网关已带可作参照）。
+
+### [内部令牌过滤器没生效]
+
+**时间：** 2026-06-18
+**服务/模块：** common / user-service（X-User-Id 加固）
+**问题描述：**
+绕过网关直连 user-service（不带 `X-Internal-Token`）本应 401，实际到了 controller（返回 404/200）。加固形同虚设。
+**根本原因：**
+`common` 的 `InternalTokenFilter` 自动配置带 `@ConditionalOnProperty(prefix="nanyong.internal", name="secret")`，但只给网关配了密钥，**漏给 user-service 配** `nanyong.internal.secret` → 条件不满足 → 过滤器从未注册。
+**解决方案：**
+user-service `application.yml` 加 `nanyong.internal.secret`（与网关同值）。
+**预防措施：**
+条件装配（`@ConditionalOnProperty`）的组件，务必确认目标服务真的配了该属性；新增对 X-User-Id 授权的 servlet 服务，标准模块里就要带该密钥。
+
+### [Sentinel 网关限流不触发]
+
+**时间：** 2026-06-18
+**服务/模块：** gateway-service（Sentinel 路由限流）
+**问题描述：**
+GatewayFlowRule 配了 login/register 5 QPS，但并发狂打也全 200、不出 429。
+**根本原因：**
+`spring-cloud-starter-alibaba-sentinel` 只自动注册了通用的 `SentinelWebFluxFilter`（日志可见 `register Sentinel SentinelWebFluxFilter`），**没注册** SC Gateway 适配器的 `SentinelGatewayFilter`，所以 `GatewayFlowRule`/API 定义从未被评估。
+**解决方案：**
+在 `SentinelGatewayConfig` 显式注册两个 Bean：`SentinelGatewayFilter`（`GlobalFilter`，最高优先级）与 `SentinelGatewayBlockExceptionHandler`（注入 `List<ViewResolver>` + `ServerCodecConfigurer`，委托 `GatewayCallbackManager` 的自定义 block handler）。重启后并发 login 出 30+/40 个 429，体为统一 `{"code":429,...}`。
+**预防措施：**
+Sentinel 网关限流不能只靠 starter 自动装配——必须手动注册 `SentinelGatewayFilter` + 对应 block 异常处理器；起来后用并发突发（非顺序请求，Windows 下 curl 进程慢 QPS 到不了阈值）验证 429。
 
 ---
 

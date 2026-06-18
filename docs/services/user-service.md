@@ -21,7 +21,7 @@
 
 ## 2. 数据库表结构
 
-`users`（MySQL@3307 库 `nanyong`，`schema.sql` 建表）：
+`users`（MySQL@3307 库 `nanyong_user`，`schema.sql` 建表）：
 
 | 列 | 类型 | 说明 |
 |---|---|---|

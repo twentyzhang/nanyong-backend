@@ -69,8 +69,9 @@ gateway-service/ user-service/ id-generator/ ...   # 各微服务
 - ✅ Phase 0 脚手架（端到端冒烟通过）
 - ✅ Phase 1a Snowflake / 1b 号段 / 1c 用户认证（双令牌 JWT） / 1d 网关全局鉴权 —— 鉴权闭环已通
 - ✅ 文档体系 + 开发规范对齐（成功码 200、全局异常处理、参数校验、BusinessException、users 审计/逻辑删除列）
-- 🔜 下一步：content-service（文章发布 + Outbox，首次用 MQ）；Phase 1 端到端冒烟待 Docker
-- 基础设施：MySQL 宿主端口 **3307**、RocketMQ proxy 8089；redis/rocketmq 在 compose **profiles**(`cache`/`mq`) 默认不起
+- ✅ **Phase 1 收尾全部完成**（2026-06-18）：改密码 + `/me` 真实资料、DB 库级隔离（`nanyong_user`/`nanyong_id`）、X-User-Id 防伪造加固（网关注入 `X-Internal-Token` + 下游 `InternalTokenFilter` 校验）、网关 Sentinel 路由限流（login/register 5 QPS）、网关 OpenAPI 聚合；**端到端冒烟全绿**（`scripts/smoke-phase1.*`）
+- 🔜 下一步：content-service（文章发布 + Outbox，首次用 MQ）
+- 基础设施：MySQL 宿主端口 **3307**（库 `nanyong_user`/`nanyong_id`）、RocketMQ proxy 8089；redis/rocketmq 在 compose **profiles**(`cache`/`mq`) 默认不起
 - 本机有 HTTP_PROXY，自测 curl 加 `--noproxy '*'`；DAO 测试用 H2 内存库（见 debug.md）
 - 后端单仓；前端将另起，后续按对接文档开发
 
