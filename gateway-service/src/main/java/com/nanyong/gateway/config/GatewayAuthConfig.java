@@ -30,7 +30,10 @@ public class GatewayAuthConfig {
     }
 
     @Bean
-    public AuthGatewayFilter authGatewayFilter(JwtService jwtService, SecurityProperties props) {
-        return new AuthGatewayFilter(jwtService, props.getWhitelist());
+    public AuthGatewayFilter authGatewayFilter(
+            JwtService jwtService,
+            SecurityProperties props,
+            @Value("${nanyong.internal.secret}") String internalSecret) {
+        return new AuthGatewayFilter(jwtService, props.getWhitelist(), internalSecret);
     }
 }

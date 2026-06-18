@@ -17,18 +17,21 @@ import reactor.core.publisher.Mono;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** 全局鉴权：白名单放行；其余校验 access token，注入 X-User-Id；非法 401。 */
+/** 全局鉴权：白名单放行（注入内部令牌）；其余校验 access token，注入 X-User-Id 与内部令牌；非法 401。 */
 public class AuthGatewayFilter implements GlobalFilter, Ordered {
 
     private static final String USER_ID_HEADER = "X-User-Id";
+    private static final String INTERNAL_TOKEN_HEADER = "X-Internal-Token";
     private static final String BEARER = "Bearer ";
 
     private final JwtService jwt;
     private final List<String> whitelist;
+    private final String internalSecret;
 
-    public AuthGatewayFilter(JwtService jwt, List<String> whitelist) {
+    public AuthGatewayFilter(JwtService jwt, List<String> whitelist, String internalSecret) {
         this.jwt = jwt;
         this.whitelist = whitelist;
+        this.internalSecret = internalSecret;
     }
 
     @Override
@@ -36,8 +39,7 @@ public class AuthGatewayFilter implements GlobalFilter, Ordered {
         String path = exchange.getRequest().getPath().value();
 
         if (isWhitelisted(path)) {
-            // 白名单也剥离客户端伪造的身份头
-            return chain.filter(stripUserId(exchange));
+            return chain.filter(mutate(exchange, null));
         }
 
         String token = resolveToken(exchange);
@@ -54,23 +56,24 @@ public class AuthGatewayFilter implements GlobalFilter, Ordered {
             return unauthorized(exchange, "not an access token");
         }
         long userId = jwt.getUserId(claims);
-        ServerWebExchange mutated = exchange.mutate()
+        return chain.filter(mutate(exchange, userId));
+    }
+
+    /** 总是注入内部令牌；userId 非空则注入可信 X-User-Id，否则仅剥离客户端伪造值。 */
+    private ServerWebExchange mutate(ServerWebExchange exchange, Long userId) {
+        return exchange.mutate()
                 .request(r -> r.headers(h -> {
                     h.remove(USER_ID_HEADER);
-                    h.set(USER_ID_HEADER, String.valueOf(userId));
+                    if (userId != null) {
+                        h.set(USER_ID_HEADER, String.valueOf(userId));
+                    }
+                    h.set(INTERNAL_TOKEN_HEADER, internalSecret);
                 }))
                 .build();
-        return chain.filter(mutated);
     }
 
     private boolean isWhitelisted(String path) {
         return whitelist.stream().anyMatch(path::startsWith);
-    }
-
-    private ServerWebExchange stripUserId(ServerWebExchange exchange) {
-        return exchange.mutate()
-                .request(r -> r.headers(h -> h.remove(USER_ID_HEADER)))
-                .build();
     }
 
     private String resolveToken(ServerWebExchange exchange) {

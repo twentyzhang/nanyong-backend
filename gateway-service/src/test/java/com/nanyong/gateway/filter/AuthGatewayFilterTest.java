@@ -26,7 +26,7 @@ class AuthGatewayFilterTest {
     void setup() {
         jwt = new JwtService("0123456789abcdef0123456789abcdef", 1800, 604800);
         filter = new AuthGatewayFilter(jwt, List.of(
-                "/api/users/login", "/api/users/register", "/api/users/refresh"));
+                "/api/users/login", "/api/users/register", "/api/users/refresh"), "test-secret");
         forwarded = new AtomicReference<>();
         chain = exchange -> {
             forwarded.set(exchange);
@@ -41,6 +41,9 @@ class AuthGatewayFilterTest {
         filter.filter(exchange, chain).block();
         assertNotNull(forwarded.get(), "白名单应放行");
         assertNotEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+        assertEquals("test-secret",
+                forwarded.get().getRequest().getHeaders().getFirst("X-Internal-Token"),
+                "白名单也应注入内部令牌");
     }
 
     @Test
@@ -83,5 +86,8 @@ class AuthGatewayFilterTest {
         assertEquals("1001",
                 forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"),
                 "应以 token 解出的 userId 覆盖客户端伪造值");
+        assertEquals("test-secret",
+                forwarded.get().getRequest().getHeaders().getFirst("X-Internal-Token"),
+                "鉴权请求应注入内部令牌");
     }
 }

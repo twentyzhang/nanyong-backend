@@ -60,6 +60,7 @@
 ### 2.4 鉴权约定
 - 除白名单外，请求经网关校验 access token；下游从 `X-User-Id` 头取当前用户，**不自行解析 token**。
 - 公开接口需在网关白名单声明。
+- **X-Internal-Token 共享密钥约定**：网关对所有转发请求注入 `X-Internal-Token`（值来自 `nanyong.internal.secret`）。**对 `X-User-Id` 做授权判断的 servlet 服务**须在 `application.yml` 配置同一密钥，以启用 `common` 模块的 `InternalTokenFilter` 拦截非网关直连请求；**纯内部 Feign 工具服务**（如 id-generator）不配该密钥（不做用户授权，Feign 调用不应被 401）；生产下游端口不对外暴露。
 
 ## 3. 命名规范（提取自现有代码）
 

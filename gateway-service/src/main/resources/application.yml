@@ -31,3 +31,7 @@ security:
     - /api/users/login
     - /api/users/register
     - /api/users/refresh
+
+nanyong:
+  internal:
+    secret: ${INTERNAL_SECRET:dev-internal-secret-change-me}

@@ -75,7 +75,24 @@
 - 微服务理想是「每服务独立库」（database per service），避免跨服务直连他人表、便于独立演进与拆分。
 - 当前为学习便利共用 `nanyong` 库；**建议规则**：后续每服务独立 schema（如 `nanyong_user`、`nanyong_id`、`nanyong_content`…），见 `dev-rules.md`。
 
-## 5. 与需求文档的不一致 / 待对齐项
+## 5. 网关与下游的内部令牌约定（X-Internal-Token）
+
+网关 `AuthGatewayFilter` 对**所有经网关转发的请求**（含白名单）统一注入 `X-Internal-Token` 头，值来自配置 `nanyong.internal.secret`（环境变量 `INTERNAL_SECRET`，缺省 `dev-internal-secret-change-me`）。
+
+| 场景 | 说明 |
+|---|---|
+| 白名单请求（登录/注册/刷新） | 剥离客户端伪造的 `X-User-Id`，注入内部令牌 |
+| 鉴权请求（access token 合法） | 注入可信 `X-User-Id`，注入内部令牌 |
+| 非法请求（无/坏 token） | 直接 401，不转发 |
+
+**下游接入规则**：
+- **对 `X-User-Id` 做授权判断的 servlet 服务**（如 user-service、content-service 等）须配置 `nanyong.internal.secret`，以启用 `common` 模块的 `InternalTokenFilter` 校验；未配置则不启用（开发/工具类场景）。
+- **纯内部 Feign 工具服务**（如 id-generator，经 Feign 直连、不做用户授权）**不配**该密钥，避免 Feign 内部调用被 401。
+- **生产环境下游端口不对外暴露**（仅网关端口对外），作为纵深防御的第一层。
+
+> `INTERNAL_SECRET` 生产须替换为高熵随机值，并通过 K8s Secret 或 Nacos 加密配置注入，不得提交真实值到代码。
+
+## 6. 与需求文档的不一致 / 待对齐项
 
 > 对照 `docs/requirements.md`（`docs/reference/requirements.md` 是另一示例项目「南鲸商城」，非本项目需求）：
 
@@ -90,7 +107,7 @@
 
 ---
 
-## 6. 当前已实现 vs 需求范围
+## 7. 当前已实现 vs 需求范围
 
 - ✅ 已实现：F1 认证、F2 唯一 ID、F10.1 注册发现、F10.2 网关路由+鉴权。
 - 🚧 下一步：F3 内容（content-service + Outbox，首次用 MQ）。
