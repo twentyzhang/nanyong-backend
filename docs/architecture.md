@@ -2,7 +2,7 @@
 
 > 基于现有三个服务（gateway-service / id-generator / user-service）的代码反向生成。
 > 详细设计/决策见 `架构设计与决策记录.md`；本文聚焦「当前实际形态」。
-> 最近更新：2026-06-17
+> 最近更新：2026-06-18
 
 ---
 
@@ -30,7 +30,7 @@
 
 | 服务 | 边界（负责什么） | 不负责什么 |
 |---|---|---|
-| **gateway-service** | 路由、统一鉴权、注入身份头、（未来限流） | 不含业务逻辑 |
+| **gateway-service** | 路由、统一鉴权、注入身份头、Sentinel 路由限流 | 不含业务逻辑 |
 | **id-generator** | 全局唯一 ID（Snowflake + 号段） | 不关心业务语义，仅发号 |
 | **user-service** | 用户与认证（注册/登录/令牌/下线） | 不直接生成用户 ID（委托 id-generator） |
 
@@ -92,7 +92,24 @@
 
 > `INTERNAL_SECRET` 生产须替换为高熵随机值，并通过 K8s Secret 或 Nacos 加密配置注入，不得提交真实值到代码。
 
-## 6. 与需求文档的不一致 / 待对齐项
+## 6. 网关限流策略（Sentinel）
+
+网关通过 `sentinel-spring-cloud-gateway-adapter`（Sentinel 1.8.6）实现路由级限流。
+
+### API 分组与规则
+
+| API 组名 | 包含路径 | QPS 阈值 | 超限响应 |
+|---|---|---|---|
+| `user-auth-write` | `/api/users/login`、`/api/users/register` | 5 QPS | HTTP 429，`{"code":429,"message":"too many requests","data":null}` |
+
+- **`SentinelGatewayConfig`**（`@PostConstruct`）：在应用启动时注册 API 分组、GatewayFlowRule（RESOURCE_MODE_CUSTOM_API_NAME），并设置统一 BlockHandler。
+- **`RateLimitBlockHandler`**（实现 `BlockRequestHandler`）：限流触发时返回统一 `Result(429)` JSON。
+- 实际所用包名（与 Sentinel 1.8.6 jar 中真实位置一致）：
+  - `BlockRequestHandler` / `GatewayCallbackManager` → `com.alibaba.csp.sentinel.adapter.gateway.sc.callback`
+  - `ApiDefinition` / `ApiPathPredicateItem` / `GatewayApiDefinitionManager` → `com.alibaba.csp.sentinel.adapter.gateway.common.api`
+  - `GatewayFlowRule` / `GatewayRuleManager` / `SentinelGatewayConstants` → `com.alibaba.csp.sentinel.adapter.gateway.common.rule` / `common`
+
+## 7. 与需求文档的不一致 / 待对齐项
 
 > 对照 `docs/requirements.md`（`docs/reference/requirements.md` 是另一示例项目「南鲸商城」，非本项目需求）：
 
@@ -103,12 +120,12 @@
 | C | `/api/users/me` 信息过少 | 仅返回 `userId`，未含昵称/资料；需求隐含个人信息，待 content/用户资料完善时补 |
 | D | `User` 领域对象缺 `created_at` | 表有该列，record 未映射（功能无碍，信息不全） |
 | E | 大量需求模块未实现 | content/comment/counter/relation/feed/ranking/push/im/ai 均未开工（属进度，非冲突） |
-| F | 服务治理未落地 | 需求 F10.3 Sentinel 限流/熔断尚未接入 |
+| F | 服务治理部分落地 | Sentinel 路由限流已接入（login/register 聚合为 `user-auth-write`，限 5 QPS）；熔断降级待实现 |
 
 ---
 
-## 7. 当前已实现 vs 需求范围
+## 8. 当前已实现 vs 需求范围
 
-- ✅ 已实现：F1 认证、F2 唯一 ID、F10.1 注册发现、F10.2 网关路由+鉴权。
+- ✅ 已实现：F1 认证、F2 唯一 ID、F10.1 注册发现、F10.2 网关路由+鉴权、F10.3 Sentinel 路由限流（login/register 5 QPS）。
 - 🚧 下一步：F3 内容（content-service + Outbox，首次用 MQ）。
 - ⏳ 其余见 `requirements.md` 第 6 节与路线图。
