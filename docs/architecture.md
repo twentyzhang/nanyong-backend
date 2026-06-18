@@ -99,7 +99,7 @@
 | # | 不一致/缺口 | 说明 |
 |---|---|---|
 | A | **数据库未库级隔离** | 需求 NFR/微服务实践期望独立库，现 user/id 共用 `nanyong`（见第 4 节） |
-| B | **下游直接信任 `X-User-Id`** | 设计为「网关统一校验」，但 user-service 的 `:8001` 若被绕过网关直连，`X-User-Id` 可伪造；需保证服务端口不对外暴露，或下游补校验 |
+| B | **下游直接信任 `X-User-Id`** | 设计为「网关统一校验」，但 user-service 的 `:8001` 若被绕过网关直连，`X-User-Id` 可伪造；已通过 X-Internal-Token 共享密钥机制（网关注入，下游 InternalTokenFilter 校验）缓解；另需保证服务端口不对外暴露 |
 | C | `/api/users/me` 信息过少 | 仅返回 `userId`，未含昵称/资料；需求隐含个人信息，待 content/用户资料完善时补 |
 | D | `User` 领域对象缺 `created_at` | 表有该列，record 未映射（功能无碍，信息不全） |
 | E | 大量需求模块未实现 | content/comment/counter/relation/feed/ranking/push/im/ai 均未开工（属进度，非冲突） |

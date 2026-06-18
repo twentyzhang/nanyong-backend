@@ -90,4 +90,14 @@ class AuthGatewayFilterTest {
                 forwarded.get().getRequest().getHeaders().getFirst("X-Internal-Token"),
                 "鉴权请求应注入内部令牌");
     }
+
+    @Test
+    void whitelisted_path_strips_forged_user_id() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.post("/api/users/login").header("X-User-Id", "evil-fake"));
+        filter.filter(exchange, chain).block();
+        assertNotNull(forwarded.get(), "白名单应放行");
+        assertNull(forwarded.get().getRequest().getHeaders().getFirst("X-User-Id"),
+                "白名单应剥离客户端伪造的 X-User-Id");
+    }
 }
