@@ -2,6 +2,7 @@ package com.nanyong.user.service;
 
 import com.nanyong.common.jwt.JwtService;
 import com.nanyong.user.domain.User;
+import com.nanyong.user.domain.UserProfile;
 import com.nanyong.user.id.UserIdProvider;
 import com.nanyong.user.repo.UserRepository;
 import com.nanyong.user.token.RefreshTokenStore;
@@ -32,6 +33,10 @@ class AuthServiceTest {
         public void updatePassword(long id, String newHash) {
             findById(id).ifPresent(u -> byName.put(u.username(),
                     new User(u.id(), u.username(), newHash, u.nickname())));
+        }
+        public Optional<UserProfile> findProfileById(long id) {
+            return findById(id).map(u -> new UserProfile(
+                    u.id(), u.username(), u.nickname(), java.time.Instant.EPOCH));
         }
     }
 
@@ -169,5 +174,19 @@ class AuthServiceTest {
                 () -> auth.changePassword(999L, "x", "newpass123"));
         assertEquals(401, ex.getCode());
         assertEquals("user not found", ex.getMessage());
+    }
+
+    @Test
+    void should_return_profile_when_user_exists() {
+        long id = auth.register("alice", "pw123456");
+        UserProfile p = auth.getProfile(id);
+        assertEquals(id, p.id());
+        assertEquals("alice", p.username());
+    }
+
+    @Test
+    void should_throw404_when_profile_user_not_found() {
+        AuthException ex = assertThrows(AuthException.class, () -> auth.getProfile(999L));
+        assertEquals(404, ex.getCode());
     }
 }

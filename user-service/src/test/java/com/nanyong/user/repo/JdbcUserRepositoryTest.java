@@ -1,6 +1,7 @@
 package com.nanyong.user.repo;
 
 import com.nanyong.user.domain.User;
+import com.nanyong.user.domain.UserProfile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,5 +68,15 @@ class JdbcUserRepositoryTest {
         repo.save(new User(300L, "dave", "oldhash", "Dave"));
         repo.updatePassword(300L, "newhash");
         assertEquals("newhash", repo.findById(300L).orElseThrow().passwordHash());
+    }
+
+    @Test
+    void find_profile_returns_fields_without_hash() {
+        repo.save(new User(400L, "erin", "secret-hash", "Erin"));
+        UserProfile p = repo.findProfileById(400L).orElseThrow();
+        assertEquals(400L, p.id());
+        assertEquals("erin", p.username());
+        assertEquals("Erin", p.nickname());
+        assertNotNull(p.createdAt());
     }
 }

@@ -2,6 +2,7 @@ package com.nanyong.user.service;
 
 import com.nanyong.common.jwt.JwtService;
 import com.nanyong.user.domain.User;
+import com.nanyong.user.domain.UserProfile;
 import com.nanyong.user.id.UserIdProvider;
 import com.nanyong.user.repo.UserRepository;
 import com.nanyong.user.token.RefreshTokenStore;
@@ -88,6 +89,11 @@ public class AuthService {
 
     public void logout(long userId) {
         refreshStore.delete(userId);
+    }
+
+    public UserProfile getProfile(long userId) {
+        return users.findProfileById(userId)
+                .orElseThrow(() -> new AuthException(404, "user not found"));
     }
 
     public void changePassword(long userId, String oldRawPassword, String newRawPassword) {

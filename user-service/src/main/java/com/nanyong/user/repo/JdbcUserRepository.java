@@ -1,6 +1,7 @@
 package com.nanyong.user.repo;
 
 import com.nanyong.user.domain.User;
+import com.nanyong.user.domain.UserProfile;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -10,6 +11,12 @@ import java.util.Optional;
 
 @Repository
 public class JdbcUserRepository implements UserRepository {
+
+    private static final RowMapper<UserProfile> PROFILE_MAPPER = (rs, n) -> new UserProfile(
+            rs.getLong("id"),
+            rs.getString("username"),
+            rs.getString("nickname"),
+            rs.getTimestamp("created_at").toInstant());
 
     private static final RowMapper<User> MAPPER = (rs, n) -> new User(
             rs.getLong("id"),
@@ -62,5 +69,16 @@ public class JdbcUserRepository implements UserRepository {
     /** 直接存入调用方传来的散列；编码由 Service 层负责，勿在此再 encode（防双重编码）。 */
     public void updatePassword(long userId, String newHash) {
         jdbc.update("UPDATE users SET password_hash = ? WHERE id = ? AND deleted = 0", newHash, userId);
+    }
+
+    @Override
+    public Optional<UserProfile> findProfileById(long userId) {
+        try {
+            return Optional.ofNullable(jdbc.queryForObject(
+                    "SELECT id, username, nickname, created_at FROM users WHERE id = ? AND deleted = 0",
+                    PROFILE_MAPPER, userId));
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
     }
 }
