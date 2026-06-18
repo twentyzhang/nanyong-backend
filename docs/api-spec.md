@@ -18,6 +18,14 @@
 
 已接入：`id-generator`（:8002）、`user-service`（:8001）。例：`http://localhost:8002/swagger-ui.html`。
 
+**聚合文档入口（gateway）**：`gateway-service` 接入 `springdoc-openapi-starter-webflux-ui`，在网关层聚合下游文档。访问 `http://localhost:8080/swagger-ui.html`，下拉菜单可切换 `user-service` / `id-generator` 两个服务的 API。
+
+| 网关代理路径 | 转发到 | 说明 |
+|---|---|---|
+| `/user-service/v3/api-docs` | `user-service:/v3/api-docs` | user-service OpenAPI JSON |
+| `/id-generator/v3/api-docs` | `id-generator:/v3/api-docs` | id-generator OpenAPI JSON |
+| `/swagger-ui.html` | 网关本地 | 聚合 Swagger UI |
+
 ### 2. 契约先行（API-first）
 1. 新服务/新接口：先在该阶段 `plans/` 写出**接口契约**（路径、方法、字段、错误码、鉴权）。
 2. 对照契约 **TDD 实现**（先写测试 = 把契约钉成断言）。
@@ -42,7 +50,9 @@
 ### 0. 网关与鉴权（gateway-service :8080）
 所有请求统一经网关进入。
 - 路由：`/api/users/**` → user-service；`/api/id/**` → id-generator。
-- 鉴权（全局过滤器）：白名单（login/register/refresh）放行；其余须带 `Authorization: Bearer <accessToken>`，校验后注入 `X-User-Id`，失败 **401**。
+- 文档代理路由：`/user-service/v3/api-docs` → user-service；`/id-generator/v3/api-docs` → id-generator。
+- 鉴权（全局过滤器）：白名单（login/register/refresh + swagger/api-docs 相关路径）放行；其余须带 `Authorization: Bearer <accessToken>`，校验后注入 `X-User-Id`，失败 **401**。
+- **聚合 Swagger UI**：`http://localhost:8080/swagger-ui.html`（下拉切换 user-service / id-generator）。
 
 ### 1. user-service（:8001，`/api/users`）
 

@@ -20,6 +20,18 @@ spring:
           uri: lb://id-generator
           predicates:
             - Path=/api/id/**
+        - id: user-service-apidocs
+          uri: lb://user-service
+          predicates:
+            - Path=/user-service/v3/api-docs
+          filters:
+            - RewritePath=/user-service/v3/api-docs, /v3/api-docs
+        - id: id-generator-apidocs
+          uri: lb://id-generator
+          predicates:
+            - Path=/id-generator/v3/api-docs
+          filters:
+            - RewritePath=/id-generator/v3/api-docs, /v3/api-docs
 
 jwt:
   secret: "0123456789abcdef0123456789abcdef0123456789abcdef"
@@ -31,7 +43,21 @@ security:
     - /api/users/login
     - /api/users/register
     - /api/users/refresh
+    - /user-service/v3/api-docs
+    - /id-generator/v3/api-docs
+    - /v3/api-docs
+    - /swagger-ui
+    - /webjars
 
 nanyong:
   internal:
     secret: ${INTERNAL_SECRET:dev-internal-secret-change-me}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: user-service
+        url: /user-service/v3/api-docs
+      - name: id-generator
+        url: /id-generator/v3/api-docs
